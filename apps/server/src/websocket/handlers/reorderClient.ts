@@ -1,5 +1,5 @@
 import type { ExtractWSRequestFrom } from "@beatsync/shared";
-import { sendBroadcast } from "@/utils/responses";
+import { broadcastClientUpdates } from "@/utils/clientUpdates";
 import { requireCanMutate } from "@/websocket/middlewares";
 import type { HandlerFunction } from "@/websocket/types";
 
@@ -11,18 +11,8 @@ export const handleReorderClient: HandlerFunction<ExtractWSRequestFrom["REORDER_
   // Handle client reordering
   const { room } = requireCanMutate(ws);
 
-  const reorderedClients = room.reorderClients(message.clientId, server);
+  room.reorderClients(message.clientId, server);
 
-  // Broadcast the updated client order to all clients
-  sendBroadcast({
-    server,
-    roomId: ws.data.roomId,
-    message: {
-      type: "ROOM_EVENT",
-      event: {
-        type: "CLIENT_CHANGE",
-        clients: reorderedClients,
-      },
-    },
-  });
+  // Broadcast the updated client order while respecting participant visibility.
+  broadcastClientUpdates(ws.data.roomId);
 };

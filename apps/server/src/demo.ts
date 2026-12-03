@@ -5,6 +5,7 @@ import { DEFAULT_ROOM_ID } from "@beatsync/shared";
 // ── Flag & Config ──────────────────────────────────────────────
 export const IS_DEMO_MODE = process.env.DEMO === "1";
 export const IS_SINGLE_ROOM_MODE = process.env.SINGLE_ROOM === "1";
+export const HIDE_PARTICIPANTS = process.env.HIDE_PARTICIPANTS === "1";
 export const DEMO_ROOM_ID = DEFAULT_ROOM_ID;
 export const ADMIN_SECRET =
   process.env.ADMIN_SECRET ?? (IS_DEMO_MODE ? (process.env.DEMO_ADMIN_SECRET ?? "beatsync") : "");

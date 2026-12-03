@@ -1,4 +1,5 @@
 import * as os from "os";
+import { HIDE_PARTICIPANTS } from "@/demo";
 import { globalManager } from "@/managers";
 import { formatBytes, getBlobStats } from "@/utils/blobStats";
 import { corsHeaders } from "@/utils/responses";
@@ -33,13 +34,15 @@ export async function handleStats(): Promise<Response> {
     const storageInfo = blobStats.activeRooms[roomId];
 
     // Get detailed client information including location
-    const clients = room.getClients().map((client) => ({
-      clientId: client.clientId,
-      username: client.username,
-      isAdmin: client.isAdmin,
-      rtt: client.rtt,
-      location: client.location ?? null,
-    }));
+    const clients = HIDE_PARTICIPANTS
+      ? []
+      : room.getClients().map((client) => ({
+          clientId: client.clientId,
+          username: client.username,
+          isAdmin: client.isAdmin,
+          rtt: client.rtt,
+          location: client.location ?? null,
+        }));
 
     return {
       ...roomStats,

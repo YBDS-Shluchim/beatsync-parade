@@ -1,5 +1,5 @@
 import { calculateScheduleTimeMs, DEFAULT_CLIENT_RTT_MS } from "@/config";
-import { ADMIN_SECRET, IS_DEMO_MODE } from "@/demo";
+import { ADMIN_SECRET, HIDE_PARTICIPANTS, IS_DEMO_MODE } from "@/demo";
 import { deleteObjectsWithPrefix } from "@/lib/r2";
 import { ChatManager } from "@/managers/ChatManager";
 import { calculateGainFromDistanceToSource } from "@/spatial";
@@ -490,6 +490,10 @@ export class RoomManager {
   getClients(): ClientDataType[] {
     // Only return clients that have an active WebSocket connection
     return Array.from(this.clientData.values()).filter((client) => this.wsConnections.has(client.clientId));
+  }
+
+  getConnectedWebSockets(): ServerWebSocket<WSData>[] {
+    return Array.from(this.wsConnections.values());
   }
 
   /**
@@ -1032,6 +1036,18 @@ export class RoomManager {
 
   private flushAudioReadyBroadcast(): void {
     if (!this.serverRef) return;
+    if (HIDE_PARTICIPANTS) {
+      for (const ws of this.wsConnections.values()) {
+        if (this.clientData.get(ws.data.clientId)?.isAdmin) {
+          sendUnicast({
+            ws,
+            message: { type: "DEMO_AUDIO_READY_COUNT", count: this.demoAudioReadyClients.size },
+          });
+        }
+      }
+      return;
+    }
+
     sendBroadcast({
       server: this.serverRef,
       roomId: this.roomId,

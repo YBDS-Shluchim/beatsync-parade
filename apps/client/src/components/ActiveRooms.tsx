@@ -1,6 +1,7 @@
 "use client";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { fetchDiscoverRooms } from "@/lib/api";
+import { HIDE_PARTICIPANTS } from "@/lib/demo";
 import { generateName } from "@/lib/randomNames";
 import { cn, extractFileNameFromUrl, getOldestClient } from "@/lib/utils";
 import { useRoomStore } from "@/store/room";
@@ -86,8 +87,9 @@ export const ActiveRooms = () => {
                 {/* Flag indicator - show oldest user's flag */}
                 <div className="relative size-10 flex-shrink-0">
                   {(() => {
-                    const oldestClient = getOldestClient(room.clients);
-                    const flagSvgURL = oldestClient.location?.flagSvgURL;
+                    const clients = HIDE_PARTICIPANTS ? [] : room.clients;
+                    const oldestClient = clients.length > 0 ? getOldestClient(clients) : undefined;
+                    const flagSvgURL = oldestClient?.location?.flagSvgURL;
                     const isPlaying = room.playbackState.type === "playing";
 
                     return (
@@ -129,10 +131,11 @@ export const ActiveRooms = () => {
                     <p className="text-xs text-neutral-500">
                       <span className="font-mono">{room.roomId}</span>
                       {(() => {
-                        const oldestClient = getOldestClient(room.clients);
-                        const city = oldestClient.location?.city;
-                        const region = oldestClient.location?.region;
-                        const country = oldestClient.location?.country;
+                        const clients = HIDE_PARTICIPANTS ? [] : room.clients;
+                        const oldestClient = clients.length > 0 ? getOldestClient(clients) : undefined;
+                        const city = oldestClient?.location?.city;
+                        const region = oldestClient?.location?.region;
+                        const country = oldestClient?.location?.country;
                         const locationParts = Array.from(new Set([city, region, country].filter(Boolean)));
 
                         if (locationParts.length > 0) {
@@ -149,7 +152,7 @@ export const ActiveRooms = () => {
                     {/* Stacked country flag avatars */}
                     <div className="flex items-center gap-1 pl-2">
                       <div className="flex -space-x-2.5">
-                        {room.clients.slice(0, 5).map((client) => (
+                        {(HIDE_PARTICIPANTS ? [] : room.clients).slice(0, 5).map((client) => (
                           <Avatar key={client.clientId} className="size-[18px] ring-1 ring-black/60">
                             {client.location?.flagSvgURL ? (
                               <AvatarImage
@@ -164,7 +167,7 @@ export const ActiveRooms = () => {
                           </Avatar>
                         ))}
                       </div>
-                      {room.clients.length > 5 && (
+                      {!HIDE_PARTICIPANTS && room.clients.length > 5 && (
                         <span className="text-[10px] text-neutral-500 font-medium">+{room.clients.length - 5}</span>
                       )}
                     </div>

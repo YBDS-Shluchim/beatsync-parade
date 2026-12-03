@@ -1,5 +1,6 @@
 "use client";
 import { cn, extractFileNameFromUrl } from "@/lib/utils";
+import { HIDE_PARTICIPANTS } from "@/lib/demo";
 import { useGlobalStore } from "@/store/global";
 import { AnimatePresence, motion } from "motion/react";
 import { TopBar } from "../room/TopBar";
@@ -81,6 +82,7 @@ export const DemoDashboard = ({ roomId }: DemoDashboardProps) => {
   const demoUserCount = useGlobalStore((state) => state.demoUserCount);
   const demoAudioReadyCount = useGlobalStore((state) => state.demoAudioReadyCount);
   const isAdmin = useGlobalStore((state) => state.currentUser?.isAdmin ?? false);
+  const canSeeParticipants = !HIDE_PARTICIPANTS || isAdmin;
   const isPlaying = useGlobalStore((state) => state.isPlaying);
   const isAudioLoaded = useGlobalStore(
     (state) => state.audioSources.length > 0 && state.audioSources.every((s) => s.status === "loaded")
@@ -123,18 +125,20 @@ export const DemoDashboard = ({ roomId }: DemoDashboardProps) => {
                     </span>
                   )}
                 </div>
-                <AnimatePresence mode="popLayout">
-                  <motion.span
-                    key={demoUserCount}
-                    className="text-8xl md:text-9xl font-bold tabular-nums tracking-tight"
-                    initial={{ opacity: 0, y: 20, filter: "blur(4px)" }}
-                    animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-                    exit={{ opacity: 0, y: -20, filter: "blur(4px)" }}
-                    transition={{ duration: 0.3, ease: "easeOut" }}
-                  >
-                    {demoUserCount}
-                  </motion.span>
-                </AnimatePresence>
+                {canSeeParticipants && (
+                  <AnimatePresence mode="popLayout">
+                    <motion.span
+                      key={demoUserCount}
+                      className="text-8xl md:text-9xl font-bold tabular-nums tracking-tight"
+                      initial={{ opacity: 0, y: 20, filter: "blur(4px)" }}
+                      animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+                      exit={{ opacity: 0, y: -20, filter: "blur(4px)" }}
+                      transition={{ duration: 0.3, ease: "easeOut" }}
+                    >
+                      {demoUserCount}
+                    </motion.span>
+                  </AnimatePresence>
+                )}
                 <RoomQRCode />
                 <BeatPill />
               </div>

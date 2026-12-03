@@ -1,7 +1,7 @@
 "use client";
 
 import { audioContextManager } from "@/lib/audioContextManager";
-import { IS_SINGLE_ROOM_MODE } from "@/lib/demo";
+import { HIDE_PARTICIPANTS, IS_SINGLE_ROOM_MODE } from "@/lib/demo";
 import { cn } from "@/lib/utils";
 import { MAX_NTP_MEASUREMENTS, useGlobalStore } from "@/store/global";
 import { useRoomStore } from "@/store/room";
@@ -24,6 +24,7 @@ export const Left = ({ className }: LeftProps) => {
   const clockOffset = useGlobalStore((state) => state.offsetEstimate);
   const roundTripEstimate = useGlobalStore((state) => state.roundTripEstimate);
   const syncMeasurementCount = useGlobalStore((state) => state.syncMeasurements.length);
+  const isAdmin = useGlobalStore((state) => state.currentUser?.isAdmin ?? false);
 
   return (
     <motion.div
@@ -81,7 +82,7 @@ export const Left = ({ className }: LeftProps) => {
       </div>
 
       {/* Connected Users List */}
-      <ConnectedUsersList />
+      {(!HIDE_PARTICIPANTS || isAdmin) && <ConnectedUsersList />}
 
       {/* Playback Permissions */}
 

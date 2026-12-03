@@ -47,6 +47,10 @@ Set `ADMIN_SECRET` on the server to require a secret for admin access. When conf
 
 Anyone with that URL can become an admin. Treat it as a credential; URLs can be retained in browser history and server/proxy logs. If `ADMIN_SECRET` is unset, the existing first-join admin promotion remains enabled in regular mode (demo mode continues using `DEMO_ADMIN_SECRET`, defaulting to `beatsync`).
 
+## Hide participants
+
+Set `HIDE_PARTICIPANTS=1` on the server and `NEXT_PUBLIC_HIDE_PARTICIPANTS=1` on the client. Non-admins won’t see participant details or counts; admins still can. This works in either single-room or multi-room mode.
+
 | Directory         | Purpose                                                        |
 | ----------------- | -------------------------------------------------------------- |
 | `apps/server`     | Bun HTTP + WebSocket server                                    |

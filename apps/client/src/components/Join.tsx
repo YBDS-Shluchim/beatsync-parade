@@ -3,6 +3,7 @@ import { Button } from "@/components/ui/button";
 import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/ui/input-otp";
 import { SOCIAL_LINKS } from "@/constants";
 import { fetchActiveRooms } from "@/lib/api";
+import { HIDE_PARTICIPANTS } from "@/lib/demo";
 import { generateName } from "@/lib/randomNames";
 import { validateFullRoomId, validatePartialRoomId } from "@/lib/room";
 import { useRoomStore } from "@/store/room";
@@ -92,7 +93,7 @@ export const Join = () => {
           animate={{ opacity: 1, y: 0, scale: 1 }}
           transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
         >
-          {numActiveUsers && numActiveUsers > 0 ? (
+          {!HIDE_PARTICIPANTS && numActiveUsers && numActiveUsers > 0 ? (
             <motion.div
               className="flex items-center gap-1.5 mb-3"
               initial={{ opacity: 0, y: -5 }}

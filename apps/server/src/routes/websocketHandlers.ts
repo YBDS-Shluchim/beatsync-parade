@@ -1,29 +1,17 @@
-import { IS_DEMO_MODE } from "@/demo";
+import { HIDE_PARTICIPANTS, IS_DEMO_MODE } from "@/demo";
 import { globalManager } from "@/managers";
+import { broadcastClientUpdates, createClientUpdate } from "@/utils/clientUpdates";
 import { sendBroadcast, sendToClient, sendUnicast } from "@/utils/responses";
 import type { BunServer, WSData } from "@/utils/websocket";
 import { dispatchMessage } from "@/websocket/dispatch";
-import type { WSBroadcastType } from "@beatsync/shared";
 import { epochNow, WSRequestSchema } from "@beatsync/shared";
 import type { ServerWebSocket } from "bun";
 
-const createClientUpdate = (roomId: string) => {
-  const room = globalManager.getRoom(roomId);
-  const message: WSBroadcastType = {
-    type: "ROOM_EVENT",
-    event: {
-      type: "CLIENT_CHANGE",
-      clients: room ? room.getClients() : [],
-    },
-  };
-  return message;
-};
-
-function debouncedClientChangeBroadcast(server: BunServer, roomId: string): void {
+function debouncedClientChangeBroadcast(roomId: string): void {
   const room = globalManager.getRoom(roomId);
   if (!room) return;
   room.scheduleClientChangeBroadcast(() => {
-    sendBroadcast({ server, roomId, message: createClientUpdate(roomId) });
+    broadcastClientUpdates(roomId);
   });
 }
 
@@ -31,6 +19,18 @@ function debouncedDemoUserCountBroadcast(server: BunServer, roomId: string): voi
   const room = globalManager.getRoom(roomId);
   if (!room) return;
   room.scheduleClientChangeBroadcast(() => {
+    if (HIDE_PARTICIPANTS) {
+      for (const ws of room.getConnectedWebSockets()) {
+        if (room.getClient(ws.data.clientId)?.isAdmin) {
+          sendToClient({
+            ws,
+            message: { type: "DEMO_USER_COUNT", count: room.getNumClients() },
+          });
+        }
+      }
+      return;
+    }
+
     sendBroadcast({
       server,
       roomId,
@@ -149,15 +149,17 @@ export const handleOpen = (ws: ServerWebSocket<WSData>, server: BunServer) => {
     // Broadcast updated user count to all clients
     debouncedDemoUserCountBroadcast(server, roomId);
     // Send current audio ready count to the newly joined client
-    sendToClient({
-      ws,
-      message: { type: "DEMO_AUDIO_READY_COUNT", count: room.getDemoAudioReadyCount() },
-    });
+    if (!HIDE_PARTICIPANTS || room.getClient(ws.data.clientId)?.isAdmin) {
+      sendToClient({
+        ws,
+        message: { type: "DEMO_AUDIO_READY_COUNT", count: room.getDemoAudioReadyCount() },
+      });
+    }
   } else {
     // Unicast full client list to the joining client immediately
-    sendToClient({ ws, message: createClientUpdate(roomId) });
+    sendToClient({ ws, message: createClientUpdate(roomId, ws.data.clientId) });
     // Broadcast to others: debounced
-    debouncedClientChangeBroadcast(server, roomId);
+    debouncedClientChangeBroadcast(roomId);
   }
 };
 
@@ -245,7 +247,7 @@ export const handleClose = (ws: ServerWebSocket<WSData>, server: BunServer) => {
       if (IS_DEMO_MODE) {
         debouncedDemoUserCountBroadcast(server, roomId);
       } else {
-        debouncedClientChangeBroadcast(server, roomId);
+        debouncedClientChangeBroadcast(roomId);
       }
     }
   } catch (error) {

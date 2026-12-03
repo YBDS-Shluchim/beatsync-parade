@@ -1,6 +1,6 @@
 "use client";
 import { SOCIAL_LINKS } from "@/constants";
-import { IS_SINGLE_ROOM_MODE } from "@/lib/demo";
+import { HIDE_PARTICIPANTS, IS_SINGLE_ROOM_MODE } from "@/lib/demo";
 import { audioContextManager } from "@/lib/audioContextManager";
 import { MAX_NTP_MEASUREMENTS, useGlobalStore } from "@/store/global";
 import { Crown, Hash, Users } from "lucide-react";
@@ -79,14 +79,16 @@ export const TopBar = ({ roomId }: TopBarProps) => {
               <span className="flex items-center">{roomId}</span>
             </div>
           )}
-          <div className="flex items-center">
-            <Users size={12} className="mr-1" />
-            <span className="flex items-center">
-              <span className="mr-1.5">
-                {connectedClientCount} {connectedClientCount === 1 ? "user" : "users"}
+          {(!HIDE_PARTICIPANTS || isAdmin) && (
+            <div className="flex items-center">
+              <Users size={12} className="mr-1" />
+              <span className="flex items-center">
+                <span className="mr-1.5">
+                  {connectedClientCount} {connectedClientCount === 1 ? "user" : "users"}
+                </span>
               </span>
-            </span>
-          </div>
+            </div>
+          )}
           {/* Hide separator on small screens */}
           <div className="hidden md:block">|</div>
           {/* Hide Offset/RTT on small screens */}
