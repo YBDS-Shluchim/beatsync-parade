@@ -1,5 +1,5 @@
 import { NewSyncer } from "@/components/NewSyncer";
-import { DEMO_ROOM_ID, IS_DEMO_MODE } from "@/lib/demo";
+import { DEMO_ROOM_ID, IS_DEMO_MODE, IS_SINGLE_ROOM_MODE } from "@/lib/demo";
 import { validateFullRoomId } from "@/lib/room";
 import { redirect } from "next/navigation";
 
@@ -9,6 +9,10 @@ export const revalidate = 0;
 
 export default async function Page({ params }: { params: Promise<{ roomId: string }> }) {
   const { roomId } = await params;
+
+  if (IS_SINGLE_ROOM_MODE) {
+    redirect("/room");
+  }
 
   if (IS_DEMO_MODE && roomId !== DEMO_ROOM_ID) {
     redirect("/");

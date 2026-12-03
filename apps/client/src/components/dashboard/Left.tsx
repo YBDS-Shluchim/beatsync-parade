@@ -1,6 +1,7 @@
 "use client";
 
 import { audioContextManager } from "@/lib/audioContextManager";
+import { IS_SINGLE_ROOM_MODE } from "@/lib/demo";
 import { cn } from "@/lib/utils";
 import { MAX_NTP_MEASUREMENTS, useGlobalStore } from "@/store/global";
 import { useRoomStore } from "@/store/room";
@@ -46,8 +47,8 @@ export const Left = ({ className }: LeftProps) => {
       <motion.div className="px-3.5 space-y-2.5 py-2 mt-1">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2 font-medium">
-            <Hash size={18} />
-            <span>Room {roomId}</span>
+            {!IS_SINGLE_ROOM_MODE && <Hash size={18} />}
+            <span>{IS_SINGLE_ROOM_MODE ? "Shared Room" : `Room ${roomId}`}</span>
           </div>
 
           {/* QR Code Dialog */}

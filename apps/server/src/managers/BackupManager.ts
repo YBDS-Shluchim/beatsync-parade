@@ -1,4 +1,5 @@
 import pLimit from "p-limit";
+import { IS_SINGLE_ROOM_MODE } from "@/demo";
 import {
   cleanupOrphanedRooms,
   deleteObject,
@@ -9,6 +10,7 @@ import {
   validateAudioFileExists,
 } from "@/lib/r2";
 import { globalManager } from "@/managers/GlobalManager";
+import { DEFAULT_ROOM_ID } from "@beatsync/shared";
 import type { RoomBackupType, ServerBackupType } from "@/managers/RoomManager";
 import { ServerBackupSchema } from "@/managers/RoomManager";
 
@@ -181,7 +183,10 @@ export class BackupManager {
       const concurrency = this.DEFAULT_RESTORE_CONCURRENCY;
       const limit = pLimit(concurrency);
 
-      const roomEntries = Object.entries(backupData.data.rooms);
+      const allRoomEntries = Object.entries(backupData.data.rooms);
+      const roomEntries = IS_SINGLE_ROOM_MODE
+        ? allRoomEntries.filter(([roomId]) => roomId === DEFAULT_ROOM_ID)
+        : allRoomEntries;
       console.log(`🔄 Restoring ${roomEntries.length} rooms with concurrency limit of ${concurrency}...`);
 
       // Process rooms in parallel with concurrency control using p-limit

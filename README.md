@@ -34,6 +34,10 @@ bun install          # installs once for all workspaces
 bun dev              # starts both client (:3000) and server (:8080)
 ```
 
+## Single-room mode
+
+Set `SINGLE_ROOM=1` on the server and `NEXT_PUBLIC_SINGLE_ROOM=1` on the client. The homepage opens a shared internal room (`000000`) directly, and `/room` is the share link.
+
 | Directory         | Purpose                                                        |
 | ----------------- | -------------------------------------------------------------- |
 | `apps/server`     | Bun HTTP + WebSocket server                                    |

@@ -1,7 +1,7 @@
 "use client";
 import { Join } from "@/components/Join";
 import { NewSyncer } from "@/components/NewSyncer";
-import { DEMO_ROOM_ID, IS_DEMO_MODE } from "@/lib/demo";
+import { DEMO_ROOM_ID, IS_DEMO_MODE, IS_SINGLE_ROOM_MODE } from "@/lib/demo";
 import { useChatStore } from "@/store/chat";
 import { useGlobalStore } from "@/store/global";
 import { useRoomStore } from "@/store/room";
@@ -13,7 +13,7 @@ export default function Home() {
   const resetChatStore = useChatStore((state) => state.reset);
 
   useEffect(() => {
-    if (IS_DEMO_MODE) return;
+    if (IS_DEMO_MODE || IS_SINGLE_ROOM_MODE) return;
     console.log("resetting stores");
     // Reset all stores when the main page is loaded
     resetGlobalStore();
@@ -21,7 +21,7 @@ export default function Home() {
     resetChatStore();
   }, [resetGlobalStore, resetRoomStore, resetChatStore]);
 
-  if (IS_DEMO_MODE) {
+  if (IS_DEMO_MODE || IS_SINGLE_ROOM_MODE) {
     return <NewSyncer roomId={DEMO_ROOM_ID} />;
   }
 

@@ -1,5 +1,6 @@
 "use client";
 import { SOCIAL_LINKS } from "@/constants";
+import { IS_SINGLE_ROOM_MODE } from "@/lib/demo";
 import { audioContextManager } from "@/lib/audioContextManager";
 import { MAX_NTP_MEASUREMENTS, useGlobalStore } from "@/store/global";
 import { Crown, Hash, Users } from "lucide-react";
@@ -72,10 +73,12 @@ export const TopBar = ({ roomId }: TopBarProps) => {
               {syncMeasurementCount}/{MAX_NTP_MEASUREMENTS}
             </span>
           </div>
-          <div className="flex items-center">
-            <Hash size={12} className="mr-1" />
-            <span className="flex items-center">{roomId}</span>
-          </div>
+          {!IS_SINGLE_ROOM_MODE && (
+            <div className="flex items-center">
+              <Hash size={12} className="mr-1" />
+              <span className="flex items-center">{roomId}</span>
+            </div>
+          )}
           <div className="flex items-center">
             <Users size={12} className="mr-1" />
             <span className="flex items-center">

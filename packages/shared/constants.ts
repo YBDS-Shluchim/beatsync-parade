@@ -1,4 +1,5 @@
 export const R2_AUDIO_FILE_NAME_DELIMITER = "___";
+export const DEFAULT_ROOM_ID = "000000";
 
 const STEADY_STATE_INTERVAL_MS = 2500;
 

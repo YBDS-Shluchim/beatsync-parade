@@ -1,9 +1,11 @@
 import { readFileSync, readdirSync } from "fs";
 import { resolve } from "path";
+import { DEFAULT_ROOM_ID } from "@beatsync/shared";
 
 // ── Flag & Config ──────────────────────────────────────────────
 export const IS_DEMO_MODE = process.env.DEMO === "1";
-export const DEMO_ROOM_ID = "000000";
+export const IS_SINGLE_ROOM_MODE = process.env.SINGLE_ROOM === "1";
+export const DEMO_ROOM_ID = DEFAULT_ROOM_ID;
 
 const AUDIO_DIR = resolve(process.env.DEMO_AUDIO_DIR ?? "./demo-audio");
 export const ADMIN_SECRET = process.env.DEMO_ADMIN_SECRET ?? "beatsync";
