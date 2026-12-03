@@ -22,6 +22,8 @@ export const RoomQRCode = () => {
     url.searchParams.delete("admin");
     if (IS_SINGLE_ROOM_MODE) {
       url.pathname = "/room";
+    } else {
+      url.pathname = url.pathname.replace(/\/admin\/[^/]+$/, "");
     }
     return url.toString();
   })();

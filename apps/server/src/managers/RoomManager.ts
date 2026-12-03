@@ -1,5 +1,5 @@
 import { calculateScheduleTimeMs, DEFAULT_CLIENT_RTT_MS } from "@/config";
-import { IS_DEMO_MODE } from "@/demo";
+import { ADMIN_SECRET, IS_DEMO_MODE } from "@/demo";
 import { deleteObjectsWithPrefix } from "@/lib/r2";
 import { ChatManager } from "@/managers/ChatManager";
 import { calculateGainFromDistanceToSource } from "@/spatial";
@@ -345,13 +345,13 @@ export class RoomManager {
       // Don't overwrite creator's username — it was set by the server
       if (!ws.data.isCreator) clientData.username = cachedClient.username;
       clientData.location = cachedClient.location;
-      if (!IS_DEMO_MODE) clientData.isAdmin = cachedClient.isAdmin;
+      if (!IS_DEMO_MODE && !ADMIN_SECRET) clientData.isAdmin = cachedClient.isAdmin;
       clientData.joinedAt = cachedClient.joinedAt;
       clientData.nudgeMs = cachedClient.nudgeMs;
     }
 
     // In demo mode, only the admin secret grants admin. Otherwise, first client gets admin.
-    if (!IS_DEMO_MODE && this.wsConnections.size === 0) {
+    if (!IS_DEMO_MODE && !ADMIN_SECRET && this.wsConnections.size === 0) {
       clientData.isAdmin = true;
     }
 
@@ -390,7 +390,7 @@ export class RoomManager {
 
       // Check if any admins remain after removing this client
       // In demo mode, skip auto-promotion — only the admin secret grants admin
-      if (!IS_DEMO_MODE) {
+      if (!IS_DEMO_MODE && !ADMIN_SECRET) {
         const remainingAdmins = activeClients.filter((client) => client.isAdmin);
 
         if (remainingAdmins.length === 0) {

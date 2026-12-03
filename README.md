@@ -38,6 +38,15 @@ bun dev              # starts both client (:3000) and server (:8080)
 
 Set `SINGLE_ROOM=1` on the server and `NEXT_PUBLIC_SINGLE_ROOM=1` on the client. The homepage opens a shared internal room (`000000`) directly, and `/room` is the share link.
 
+## Admin URL key
+
+Set `ADMIN_SECRET` on the server to require a secret for admin access. When configured, ordinary users are not automatically promoted to admin. Give admins a URL containing the secret in its path:
+
+- Single-room mode: `/room/admin/<ADMIN_SECRET>`
+- Multi-room mode: `/room/<roomId>/admin/<ADMIN_SECRET>`
+
+Anyone with that URL can become an admin. Treat it as a credential; URLs can be retained in browser history and server/proxy logs. If `ADMIN_SECRET` is unset, the existing first-join admin promotion remains enabled in regular mode (demo mode continues using `DEMO_ADMIN_SECRET`, defaulting to `beatsync`).
+
 | Directory         | Purpose                                                        |
 | ----------------- | -------------------------------------------------------------- |
 | `apps/server`     | Bun HTTP + WebSocket server                                    |

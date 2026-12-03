@@ -15,9 +15,10 @@ import { useEffect } from "react";
 interface WebSocketManagerProps {
   roomId: string;
   username: string;
+  adminSecret?: string;
 }
 
-export const WebSocketManager = ({ roomId, username }: WebSocketManagerProps) => {
+export const WebSocketManager = ({ roomId, username, adminSecret: pathAdminSecret }: WebSocketManagerProps) => {
   // Get PostHog client ID
   const { clientId } = useClientId();
 
@@ -51,7 +52,7 @@ export const WebSocketManager = ({ roomId, username }: WebSocketManagerProps) =>
   // Cache secrets from page URL (don't change across reconnections)
   const isClient = typeof window !== "undefined";
   const searchParams = isClient ? new URLSearchParams(window.location.search) : null;
-  const adminSecret = searchParams?.get("admin") ?? null;
+  const adminSecret = pathAdminSecret ?? searchParams?.get("admin") ?? null;
   // Check URL param first, then localStorage (set once via: localStorage.setItem("creatorSecret", "..."))
   const creatorSecret = searchParams?.get("creator") ?? (isClient ? localStorage.getItem("creatorSecret") : null);
   const adminParam = adminSecret ? `&admin=${encodeURIComponent(adminSecret)}` : "";
@@ -59,7 +60,7 @@ export const WebSocketManager = ({ roomId, username }: WebSocketManagerProps) =>
 
   const createConnection = () => {
     const SOCKET_URL = `${getWsUrl()}?roomId=${roomId}&username=${username}&clientId=${clientId}${adminParam}${creatorParam}`;
-    console.log("Creating new WS connection to", SOCKET_URL);
+    console.log("Creating new WS connection");
 
     // Clear previous connection if it exists
     if (socket) {
@@ -193,7 +194,7 @@ export const WebSocketManager = ({ roomId, username }: WebSocketManagerProps) =>
     };
     // Not including socket in the dependency array because it will trigger the close when it's set
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isLoadingRoom, roomId, username, clientId]);
+  }, [isLoadingRoom, roomId, username, clientId, adminSecret]);
 
   return null; // This is a non-visual component
 };

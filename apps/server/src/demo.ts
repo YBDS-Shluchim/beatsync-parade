@@ -6,9 +6,10 @@ import { DEFAULT_ROOM_ID } from "@beatsync/shared";
 export const IS_DEMO_MODE = process.env.DEMO === "1";
 export const IS_SINGLE_ROOM_MODE = process.env.SINGLE_ROOM === "1";
 export const DEMO_ROOM_ID = DEFAULT_ROOM_ID;
+export const ADMIN_SECRET =
+  process.env.ADMIN_SECRET ?? (IS_DEMO_MODE ? (process.env.DEMO_ADMIN_SECRET ?? "beatsync") : "");
 
 const AUDIO_DIR = resolve(process.env.DEMO_AUDIO_DIR ?? "./demo-audio");
-export const ADMIN_SECRET = process.env.DEMO_ADMIN_SECRET ?? "beatsync";
 const AUDIO_EXTENSIONS = new Set([".mp3", ".wav", ".flac", ".ogg", ".m4a"]);
 
 // ── Audio filenames (scanned once at startup) ──────────────────

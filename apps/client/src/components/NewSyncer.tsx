@@ -11,10 +11,11 @@ import { WebSocketManager } from "./room/WebSocketManager";
 
 interface NewSyncerProps {
   roomId: string;
+  adminSecret?: string;
 }
 
 // Main component has been refactored into smaller components
-export const NewSyncer = ({ roomId }: NewSyncerProps) => {
+export const NewSyncer = ({ roomId, adminSecret }: NewSyncerProps) => {
   const setUsername = useRoomStore((state) => state.setUsername);
   const setRoomId = useRoomStore((state) => state.setRoomId);
   const username = useRoomStore((state) => state.username);
@@ -33,7 +34,7 @@ export const NewSyncer = ({ roomId }: NewSyncerProps) => {
   return (
     <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.5 }}>
       {/* WebSocket connection manager (non-visual component) */}
-      <WebSocketManager roomId={roomId} username={username} />
+      <WebSocketManager roomId={roomId} username={username} adminSecret={adminSecret} />
 
       {/* Spatial audio background effects */}
       {/* <SpatialAudioBackground /> */}
