@@ -51,6 +51,10 @@ Anyone with that URL can become an admin. Treat it as a credential; URLs can be 
 
 Set `HIDE_PARTICIPANTS=1` on the server and `NEXT_PUBLIC_HIDE_PARTICIPANTS=1` on the client. Non-admins won’t see participant details or counts; admins still can. This works in either single-room or multi-room mode.
 
+## Hide the left panel
+
+Set `NEXT_PUBLIC_HIDE_LEFT_PANEL=1` on the client to hide the entire left panel for everyone, including its mobile Session tab. This hides room sharing, playback permissions, tips, and audio upload controls. Unset the variable to show it again.
+
 | Directory         | Purpose                                                        |
 | ----------------- | -------------------------------------------------------------- |
 | `apps/server`     | Bun HTTP + WebSocket server                                    |
