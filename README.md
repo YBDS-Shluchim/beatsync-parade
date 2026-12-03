@@ -59,6 +59,10 @@ Set `NEXT_PUBLIC_HIDE_LEFT_PANEL=1` on the client to hide the entire left panel 
 
 Set `NEXT_PUBLIC_HIDE_CHAT=1` on the client to hide Chat for everyone. Unset the variable to show it again.
 
+## Hide Spatial
+
+Set `NEXT_PUBLIC_HIDE_SPATIAL=1` on the client to hide Spatial for everyone. Unset the variable to show it again.
+
 | Directory         | Purpose                                                        |
 | ----------------- | -------------------------------------------------------------- |
 | `apps/server`     | Bun HTTP + WebSocket server                                    |

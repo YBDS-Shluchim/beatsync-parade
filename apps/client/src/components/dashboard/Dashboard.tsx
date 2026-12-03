@@ -1,7 +1,7 @@
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { HIDE_LEFT_PANEL } from "@/lib/demo";
+import { HIDE_CHAT, HIDE_LEFT_PANEL, HIDE_SPATIAL } from "@/lib/demo";
 import { useGlobalStore } from "@/store/global";
-import { Library, ListMusic, PartyPopper } from "lucide-react";
+import { Library, ListMusic, MessageCircle, PartyPopper, Rotate3D } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { TopBar } from "../room/TopBar";
 import { SyncProgress } from "../ui/SyncProgress";
@@ -21,6 +21,14 @@ export const Dashboard = ({ roomId }: DashboardProps) => {
   const hasUserStartedSystem = useGlobalStore((state) => state.hasUserStartedSystem);
 
   const isReady = isSynced && !isLoadingAudio;
+  const hasRightPanel = !HIDE_CHAT || !HIDE_SPATIAL;
+  const mobileGridColumns = HIDE_LEFT_PANEL
+    ? hasRightPanel
+      ? "grid-cols-2"
+      : "grid-cols-1"
+    : hasRightPanel
+      ? "grid-cols-3"
+      : "grid-cols-2";
 
   const containerVariants = {
     hidden: { opacity: 0 },
@@ -61,7 +69,7 @@ export const Dashboard = ({ roomId }: DashboardProps) => {
             <Tabs defaultValue="queue" className="flex-1 flex flex-col overflow-hidden min-h-0">
               {/* Tab List at the top for mobile */}
               <TabsList
-                className={`shrink-0 grid w-full ${HIDE_LEFT_PANEL ? "grid-cols-2" : "grid-cols-3"} h-12 rounded-none p-0 bg-gradient-to-r from-neutral-950 via-neutral-900 to-neutral-950`}
+                className={`shrink-0 grid w-full ${mobileGridColumns} h-12 rounded-none p-0 bg-gradient-to-r from-neutral-950 via-neutral-900 to-neutral-950`}
               >
                 {!HIDE_LEFT_PANEL && (
                   <TabsTrigger
@@ -77,12 +85,21 @@ export const Dashboard = ({ roomId }: DashboardProps) => {
                 >
                   <ListMusic size={16} /> Music
                 </TabsTrigger>
-                <TabsTrigger
-                  value="spatial"
-                  className="flex-1 data-[state=active]:bg-white/5 data-[state=active]:shadow-none rounded-none text-xs h-full gap-1 text-neutral-400 data-[state=active]:text-white transition-all duration-200"
-                >
-                  <PartyPopper className="h-4 w-4" /> Fun
-                </TabsTrigger>
+                {hasRightPanel && (
+                  <TabsTrigger
+                    value="spatial"
+                    className="flex-1 data-[state=active]:bg-white/5 data-[state=active]:shadow-none rounded-none text-xs h-full gap-1 text-neutral-400 data-[state=active]:text-white transition-all duration-200"
+                  >
+                    {HIDE_CHAT ? (
+                      <Rotate3D className="h-4 w-4" />
+                    ) : HIDE_SPATIAL ? (
+                      <MessageCircle className="h-4 w-4" />
+                    ) : (
+                      <PartyPopper className="h-4 w-4" />
+                    )}
+                    {HIDE_CHAT ? "Spatial" : HIDE_SPATIAL ? "Chat" : "Fun"}
+                  </TabsTrigger>
+                )}
               </TabsList>
 
               {/* Tab Content Area - Scrolls independently */}
@@ -111,17 +128,19 @@ export const Dashboard = ({ roomId }: DashboardProps) => {
                     <Main />
                   </motion.div>
                 </TabsContent>
-                <TabsContent key="spatial" value="spatial" className="flex-1 overflow-y-auto mt-0 min-h-0">
-                  <motion.div
-                    initial={{ opacity: 0, y: 10 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -10 }}
-                    transition={{ duration: 0.3 }}
-                    className="h-full"
-                  >
-                    <Right />
-                  </motion.div>
-                </TabsContent>
+                {hasRightPanel && (
+                  <TabsContent key="spatial" value="spatial" className="flex-1 overflow-y-auto mt-0 min-h-0">
+                    <motion.div
+                      initial={{ opacity: 0, y: 10 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: -10 }}
+                      transition={{ duration: 0.3 }}
+                      className="h-full"
+                    >
+                      <Right />
+                    </motion.div>
+                  </TabsContent>
+                )}
               </AnimatePresence>
             </Tabs>
           </div>
