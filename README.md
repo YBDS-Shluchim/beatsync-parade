@@ -55,6 +55,10 @@ Set `HIDE_PARTICIPANTS=1` on the server and `NEXT_PUBLIC_HIDE_PARTICIPANTS=1` on
 
 Set `NEXT_PUBLIC_HIDE_LEFT_PANEL=1` on the client to hide the entire left panel for everyone, including its mobile Session tab. This hides room sharing, playback permissions, tips, and audio upload controls. Unset the variable to show it again.
 
+## Hide chat
+
+Set `NEXT_PUBLIC_HIDE_CHAT=1` on the client to hide Chat for everyone. Unset the variable to show it again.
+
 | Directory         | Purpose                                                        |
 | ----------------- | -------------------------------------------------------------- |
 | `apps/server`     | Bun HTTP + WebSocket server                                    |
